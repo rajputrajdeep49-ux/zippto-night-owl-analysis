@@ -1,0 +1,107 @@
+cost_sheet.json (check for notes on how revenue/cost must be defined):
+{
+  "gross_margin_on_goods": 0.22,
+  "packaging_cost_per_order": 7.0,
+  "night_store_cost_per_store_per_night_inr": 2300.0,
+  "notes": "Net revenue = 22% of (GMV - discount) + delivery fee. Night store cost applies to night-enabled stores for every night (00:00-04:00 IST) since launch, spread over that store-night's orders."
+}
+
+================ DATA-QUALITY DIAGNOSTICS ================
+
+--- row funnel
+ raw_rows  distinct_raw_ids  distinct_trimmed_ids  after_dedup  after_test_removed  delivered_all
+   340249            336547                336547       336547              335647         316981
+
+--- status x test flag (after dedup)
+   status  is_test      n
+delivered    False 316981
+ refunded    False  10005
+cancelled    False   8661
+delivered     True    870
+cancelled     True     30
+
+--- UTC detection: source_system vs explicit Z/+00:00 marker (raw rows)
+source_system  is_legacy_pos  utc_marker      n
+          app          False       False 238025
+   legacy_pos           True        True 102224
+
+--- duplicate groups (do the copies disagree?)
+ dup_groups  groups_whose_copies_differ
+       3702                           0
+
+--- refund rows: id pattern x status
+ id_ends_with_R    status      n
+          False delivered 316981
+           True  refunded  10005
+          False cancelled   8661
+
+--- refund linking
+ refund_orders  refunds_not_matching_a_delivered_order  refund_exceeds_order_gmv
+         10005                                       0                         0
+
+--- night orders: launch sanity
+ night_before_launch  night_since_launch     first_order_ist      last_order_ist
+                   0               29343 2026-08-03 06:00:31 2026-11-22 23:59:33
+
+--- night store cost basis
+     city  night_stores  store_nights  fixed_cost
+Bengaluru             4           228    524400.0
+ Gurugram             4           228    524400.0
+Hyderabad             4           228    524400.0
+   Mumbai             4           228    524400.0
+nights since launch in data: 57
+
+--- night orders vs store flags
+ night_orders  from_non_night_enabled_stores  order_city_differs_from_store_city
+        29343                              0                                   0
+
+--- experiment assignment
+ raw_rows  unique_users  users_in_both_groups  assigned_after_launch  assigned_at_unparsed
+    42000         42000                     0                  42000                     0
+
+Q01  316,981
+
+Q02  1. Bengaluru INR 32,123,771.74; 2. Mumbai INR 29,164,027.49; 3. Gurugram INR 17,017,372.66; 4. Hyderabad INR 16,815,852.52
+
+Q03  16.89%
+
+Q04  Night INR 475.08 | Day INR 575.30
+
+Q05  Night 80.31% | Day 66.58%
+
+Q06  Night INR -22.78 | Day INR 97.17
+
+Q07  Hyderabad (INR -53.96 per night order)
+
+Q08  85.72% (7,687 of 8,968 night customers)
+
+Q09  Night 2.72% | Day 1.81%
+
+Q10  3,702
+
+Q11  102,224
+
+Q12  free_delivery 0.7467 vs control 0.6501 night orders per assigned user; lift +14.85% (95% CI +10.09% to +19.83%, p=1.64e-10)
+
+--- Q6 sensitivity: CM per order under other net-revenue definitions
+period  required: GM*(gmv-discount)+fee  old alternative: GM*gmv-discount+fee  primary minus refunded GMV
+ night                           -22.78                                -31.23                      -35.69
+   day                            97.17                                 88.03                       86.76
+
+--- Q12 statistics
+                           metric       value
+                              t_n 21098.00000
+                              c_n 20902.00000
+                           t_mean     0.74671
+                           c_mean     0.65013
+                         lift_pct    14.85500
+                        ci_lo_pct    10.08828
+                        ci_hi_pct    19.82811
+                                z     6.39141
+                          p_value     0.00000
+lift_pct_orders_after_assigned_at    14.85500
+
+--- Q12b: does the fee waiver pay for itself? (variable CM only; store cost is the same in both arms)
+          grp  users  night_orders_per_user  day_orders_per_user  pct_users_with_night_order  night_repeat_pct_within_arm  night_variable_cm_per_user  variable_cm_per_night_order
+      control  20902                 0.6501               3.4213                       21.18                        83.26                       40.30                        61.99
+free_delivery  21098                 0.7467               3.4539                       21.53                        88.11                       27.82                        37.26

@@ -1,0 +1,493 @@
+
+/* =====================================================
+   ZIPPTO — PREMIUM WHITE DASHBOARD
+   ===================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --primary: #4169E1;
+    --primary-dark: #3155C8;
+    --purple: #7657E8;
+    --cyan: #16A6B8;
+    --green: #159B72;
+    --red: #E45B68;
+    --text: #182230;
+    --muted: #667085;
+    --border: #EAECF0;
+    --surface: #FFFFFF;
+    --background: #F7F9FC;
+}
+
+/* Main background */
+
+.stApp {
+    background: var(--background);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+}
+
+.main .block-container {
+    max-width: 1500px;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+/* Hide default Streamlit decoration */
+
+#MainMenu {
+    visibility: hidden;
+}
+
+footer {
+    visibility: hidden;
+}
+
+header[data-testid="stHeader"] {
+    background: transparent;
+}
+
+/* Sidebar */
+
+section[data-testid="stSidebar"] {
+    background: #FFFFFF;
+    border-right: 1px solid var(--border);
+}
+
+section[data-testid="stSidebar"] > div {
+    padding: 1.5rem 1rem;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 4px 22px;
+}
+
+.brand-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #4169E1, #7657E8);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    font-weight: 800;
+    box-shadow: 0 6px 16px rgba(65, 105, 225, 0.25);
+}
+
+.brand-name {
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    color: #182230;
+}
+
+.brand-subtitle {
+    font-size: 9px;
+    letter-spacing: 1.8px;
+    color: #667085;
+    font-weight: 700;
+}
+
+.nav-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: #98A2B3;
+    margin: 12px 0;
+}
+
+/* Sidebar navigation */
+
+section[data-testid="stSidebar"] [data-testid="stRadio"] label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475467;
+}
+
+section[data-testid="stSidebar"] [data-testid="stRadio"] > div {
+    gap: 8px;
+}
+
+section[data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
+    color: var(--primary);
+}
+
+.sidebar-note {
+    padding: 15px;
+    border-radius: 14px;
+    background: #F5F8FF;
+    border: 1px solid #E3EAFF;
+    color: #344054;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.sidebar-note span {
+    color: #667085;
+    font-weight: 400;
+}
+
+.status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #16A36A;
+    margin-right: 6px;
+    box-shadow: 0 0 0 4px rgba(22, 163, 106, 0.10);
+}
+
+/* Header */
+
+.top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 25px 28px;
+    margin-bottom: 30px;
+    border-radius: 20px;
+    background:
+        radial-gradient(circle at 90% 20%, #E5ECFF 0, transparent 30%),
+        linear-gradient(120deg, #FFFFFF, #F5F7FF);
+    border: 1px solid #E6EAF5;
+    box-shadow: 0 4px 18px rgba(16, 24, 40, 0.035);
+}
+
+.eyebrow {
+    color: var(--primary);
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: 800;
+    margin-bottom: 9px;
+}
+
+.top-header h1 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #182230;
+    font-size: clamp(23px, 3vw, 34px);
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -1.3px;
+    margin: 0;
+}
+
+.top-header p {
+    font-size: 13px;
+    color: #667085;
+    margin: 9px 0 0;
+}
+
+.header-tag {
+    padding: 11px 16px;
+    background: #FFFFFF;
+    color: #4169E1;
+    border: 1px solid #DCE5FF;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Section headings */
+
+.section-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #182230;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin: 12px 0 5px;
+}
+
+.section-subtitle {
+    font-size: 12px;
+    color: #667085;
+    margin-bottom: 19px;
+}
+
+/* KPI cards */
+
+.metric-card {
+    min-height: 130px;
+    padding: 20px;
+    background: #FFFFFF;
+    border: 1px solid #EAECF0;
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(16, 24, 40, 0.035);
+    transition: transform 0.25s ease,
+                box-shadow 0.25s ease,
+                border-color 0.25s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.metric-card::before {
+    content: "";
+    position: absolute;
+    width: 75px;
+    height: 75px;
+    right: -25px;
+    top: -25px;
+    border-radius: 50%;
+    background: rgba(65, 105, 225, 0.045);
+}
+
+.metric-card:hover {
+    transform: translateY(-5px);
+    border-color: #D6DFFF;
+    box-shadow: 0 12px 25px rgba(65, 105, 225, 0.09);
+}
+
+.metric-label {
+    color: #667085;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.metric-value {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: clamp(23px, 2.3vw, 30px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.2;
+    margin-bottom: 9px;
+}
+
+.metric-caption {
+    color: #98A2B3;
+    font-size: 10px;
+}
+
+.metric-value.blue {
+    color: #4169E1;
+}
+
+.metric-value.purple {
+    color: #7657E8;
+}
+
+.metric-value.green {
+    color: #159B72;
+}
+
+.metric-value.red {
+    color: #E45B68;
+}
+
+/* Insight cards */
+
+.insight-card {
+    min-height: 190px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 21px;
+    box-shadow: 0 3px 12px rgba(16, 24, 40, 0.03);
+    transition: all 0.25s ease;
+}
+
+.insight-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 25px rgba(16, 24, 40, 0.07);
+}
+
+.insight-card h3 {
+    font-size: 14px;
+    color: #182230;
+    font-weight: 800;
+    margin: 13px 0 8px;
+}
+
+.insight-card p {
+    font-size: 12px;
+    line-height: 1.7;
+    color: #667085;
+}
+
+.insight-icon {
+    height: 40px;
+    width: 40px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.blue-bg {
+    background: #EAF0FF;
+    color: #4169E1;
+}
+
+.red-bg {
+    background: #FFF0F1;
+    color: #E45B68;
+}
+
+.purple-bg {
+    background: #F1EDFF;
+    color: #7657E8;
+}
+
+/* Business notes */
+
+.business-note {
+    margin: 18px 0;
+    padding: 19px 22px;
+    background: #F2F6FF;
+    border: 1px solid #DFE8FF;
+    border-left: 4px solid #4169E1;
+    border-radius: 12px;
+    color: #475467;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.business-note b {
+    color: #3155C8;
+    font-size: 13px;
+}
+
+/* Data banner */
+
+.data-banner {
+    padding: 23px;
+    border-radius: 16px;
+    background: linear-gradient(110deg, #EAF0FF, #F4F0FF);
+    border: 1px solid #DFE5FF;
+    margin: 15px 0 25px;
+}
+
+.data-banner-title {
+    color: #3155C8;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.data-banner-sub {
+    color: #667085;
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+/* Tables and chart containers */
+
+div[data-testid="stDataFrame"] {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+div[data-testid="stPlotlyChart"] {
+    background: white;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    box-shadow: 0 3px 12px rgba(16, 24, 40, 0.025);
+}
+
+/* Select boxes */
+
+div[data-baseweb="select"] > div {
+    border-radius: 10px;
+    border-color: #D0D5DD;
+}
+
+/* Code blocks */
+
+div[data-testid="stCode"] {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+/* Footer */
+
+.footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    border-top: 1px solid #EAECF0;
+    margin-top: 45px;
+    padding: 20px 5px;
+    color: #98A2B3;
+    font-size: 10px;
+}
+
+.footer b {
+    color: #4169E1;
+    letter-spacing: 2px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 768px) {
+    .main .block-container {
+        padding: 1rem;
+    }
+
+    .top-header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 20px;
+    }
+
+    .header-tag {
+        font-size: 10px;
+    }
+
+    .metric-card {
+        min-height: 115px;
+        padding: 15px;
+    }
+
+    .footer {
+        flex-direction: column;
+    }
+}
+
+
+/* NAVIGATION VISIBILITY FIX */
+
+section[data-testid="stSidebar"] {
+    min-width: 260px !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stRadio"] label,
+section[data-testid="stSidebar"] [data-testid="stRadio"] label p,
+section[data-testid="stSidebar"] [data-testid="stRadio"] label span {
+    color: #344054 !important;
+    opacity: 1 !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stRadio"] label p {
+    margin: 0 !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stRadio"] label:hover p {
+    color: #4169E1 !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stRadio"] label[data-checked="true"] p {
+    color: #4169E1 !important;
+    font-weight: 800 !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stRadio"] {
+    background: #FFFFFF !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stRadio"] svg {
+    fill: #4169E1 !important;
+}
+

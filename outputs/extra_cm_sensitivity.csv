@@ -1,0 +1,3 @@
+period,required: GM*(gmv-discount)+fee,old alternative: GM*gmv-discount+fee,primary minus refunded GMV
+night,-22.78,-31.23,-35.69
+day,97.17,88.03,86.76

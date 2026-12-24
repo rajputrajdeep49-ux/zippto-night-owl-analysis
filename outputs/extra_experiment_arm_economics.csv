@@ -1,0 +1,3 @@
+grp,users,night_orders_per_user,day_orders_per_user,pct_users_with_night_order,night_repeat_pct_within_arm,night_variable_cm_per_user,variable_cm_per_night_order
+control,20902,0.6501,3.4213,21.18,83.26,40.3,61.99
+free_delivery,21098,0.7467,3.4539,21.53,88.11,27.82,37.26

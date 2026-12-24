@@ -1,0 +1,16 @@
+question,metric,value
+Q1,delivered_orders_16w,316981
+Q3,night_share_pct,16.89
+Q4_night,aov_night,475.08
+Q4_day,aov_day,575.3
+Q5_night,ontime_night_pct,80.31
+Q5_day,ontime_day_pct,66.58
+Q6_night,cm_night,-21.52
+Q6_day,cm_day,97.17
+Q7,most_negative_cm_city,Hyderabad
+Q8,night_repeat_pct,85.72
+Q9_night,refund_rate_night_pct,2.72
+Q9_day,refund_rate_day_pct,1.81
+Q10,duplicates_removed,3702
+Q11,utc_raw_rows,102224
+Q12,lift_pct,14.86

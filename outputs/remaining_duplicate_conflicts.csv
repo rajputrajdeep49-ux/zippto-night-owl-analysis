@@ -1,0 +1,1 @@
+order_id,customer_id,store_id,rider_id,city,created_at,source_system,status,gmv,discount,delivery_fee,promo_code,promised_minutes,delivered_minutes,is_test,_created_at_ist,_row_signature,_city_clean,_normalized_signature
