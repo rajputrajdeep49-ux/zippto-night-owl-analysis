@@ -75,6 +75,18 @@ exp_economics = load_csv("extra_experiment_arm_economics.csv")
 exp_stats = load_csv("extra_experiment_stats.csv")
 sensitivity = load_csv("extra_cm_sensitivity.csv")
 diagnostics = load_text("diagnostics.txt")
+orders = load_csv("delivered_analysis.csv")
+
+if not orders.empty:
+    orders["created_at_ist"] = pd.to_datetime(
+        orders["created_at_ist"], errors="coerce"
+    )
+    for col in [
+        "gmv", "discount", "net_gmv", "refund_amount",
+        "delivered_minutes", "promised_minutes"
+    ]:
+        if col in orders.columns:
+            orders[col] = pd.to_numeric(orders[col], errors="coerce")
 
 
 # =========================================================
@@ -216,11 +228,41 @@ with st.sidebar:
             "City Profitability",
             "Customer & Experiment",
             "Data Quality & SQL",
+            "Filtered Analysis",
         ],
         label_visibility="collapsed",
     )
 
     st.markdown("---")
+    st.markdown("### INTERACTIVE FILTERS")
+
+    city_options = (
+        sorted(orders["city"].dropna().unique().tolist())
+        if not orders.empty else []
+    )
+    selected_cities = st.multiselect(
+        "City",
+        options=city_options,
+        default=city_options,
+    )
+
+    launch_date = pd.Timestamp("2026-09-28").date()
+    max_date = (
+        orders["created_at_ist"].max().date()
+        if not orders.empty else launch_date
+    )
+
+    selected_dates = st.date_input(
+        "Date range",
+        value=(launch_date, max_date),
+        min_value=launch_date,
+        max_value=max_date,
+    )
+
+    selected_period = st.selectbox(
+        "Time period",
+        ["All", "Night", "Day"],
+    )
 
     st.markdown(
         """
@@ -235,6 +277,33 @@ with st.sidebar:
     )
 
     st.caption("Zippto | Hackathon Analytics")
+
+
+# Apply filters to the delivered order-level dataset.
+filtered_orders = orders.copy()
+
+if not filtered_orders.empty:
+    if selected_cities:
+        filtered_orders = filtered_orders[
+            filtered_orders["city"].isin(selected_cities)
+        ]
+    else:
+        filtered_orders = filtered_orders.iloc[0:0]
+
+    if isinstance(selected_dates, (tuple, list)) and len(selected_dates) == 2:
+        start_date, end_date = selected_dates
+        filtered_orders = filtered_orders[
+            (filtered_orders["created_at_ist"] >= pd.Timestamp(start_date))
+            & (filtered_orders["created_at_ist"] < (
+                pd.Timestamp(end_date) + pd.Timedelta(days=1)
+            ))
+        ]
+
+    if selected_period != "All":
+        filtered_orders = filtered_orders[
+            filtered_orders["time_period"].str.lower()
+            == selected_period.lower()
+        ]
 
 
 # =========================================================
@@ -254,6 +323,134 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+
+# =========================================================
+# FILTERED ANALYSIS PAGE
+# =========================================================
+
+if page == "Filtered Analysis":
+
+    section_heading(
+        "Interactive Filtered Analysis",
+        "Live order-level analysis using the selected sidebar filters.",
+    )
+
+    if filtered_orders.empty:
+        st.warning("No delivered orders match the selected filters.")
+    else:
+        total_orders = filtered_orders["order_id"].nunique()
+        total_gmv = filtered_orders["gmv"].sum()
+        total_net_gmv = filtered_orders["net_gmv"].sum()
+        aov_value = filtered_orders["gmv"].mean()
+
+        valid_delivery = (
+            filtered_orders["delivered_minutes"].notna()
+            & filtered_orders["promised_minutes"].notna()
+        )
+        if valid_delivery.any():
+            ontime_value = (
+                filtered_orders.loc[valid_delivery, "delivered_minutes"]
+                <= filtered_orders.loc[valid_delivery, "promised_minutes"]
+            ).mean() * 100
+        else:
+            ontime_value = float("nan")
+
+        refund_amount = filtered_orders["refund_amount"].fillna(0).sum()
+        refund_rate = (
+            refund_amount / total_gmv * 100 if total_gmv else 0
+        )
+
+        st.caption(
+            f"Selected cities: {', '.join(selected_cities)} | "
+            f"Period: {selected_period} | "
+            f"Date range: {selected_dates[0]} to {selected_dates[1]}"
+            if isinstance(selected_dates, (tuple, list))
+            and len(selected_dates) == 2
+            else f"Selected period: {selected_period}"
+        )
+
+        k1, k2, k3 = st.columns(3)
+        k4, k5, k6 = st.columns(3)
+
+        with k1:
+            metric_card("Delivered Orders", number(total_orders), "Filtered orders", "blue")
+        with k2:
+            metric_card("Gross GMV", money(total_gmv, 2), "Before discounts", "purple")
+        with k3:
+            metric_card("Net GMV", money(total_net_gmv, 2), "GMV less discounts", "green")
+        with k4:
+            metric_card("Average Order Value", money(aov_value, 2), "Average GMV per order", "blue")
+        with k5:
+            metric_card(
+                "On-time Delivery",
+                percent(ontime_value),
+                "Delivered within promised minutes",
+                "green",
+            )
+        with k6:
+            metric_card(
+                "Refund Rate",
+                percent(refund_rate),
+                "Refunded GMV / Gross GMV",
+                "red",
+            )
+
+        st.markdown("---")
+        left, right = st.columns(2)
+
+        with left:
+            section_heading("Orders by City")
+            city_data = (
+                filtered_orders.groupby("city", as_index=False)
+                .agg(orders=("order_id", "nunique"))
+                .sort_values("orders", ascending=True)
+            )
+            fig = px.bar(
+                city_data, x="orders", y="city",
+                orientation="h", text_auto=",.0f",
+            )
+            st.plotly_chart(chart_layout(fig), use_container_width=True)
+
+        with right:
+            section_heading("Orders by Time Period")
+            period_data = (
+                filtered_orders.groupby("time_period", as_index=False)
+                .agg(orders=("order_id", "nunique"))
+            )
+            fig = px.bar(
+                period_data, x="time_period", y="orders",
+                color="time_period", text_auto=",.0f",
+            )
+            st.plotly_chart(chart_layout(fig), use_container_width=True)
+
+        section_heading("Daily Order Trend")
+        daily_data = (
+            filtered_orders.assign(
+                order_date=filtered_orders["created_at_ist"].dt.date
+            )
+            .groupby("order_date", as_index=False)
+            .agg(orders=("order_id", "nunique"))
+        )
+        fig = px.line(
+            daily_data, x="order_date", y="orders",
+            markers=True,
+        )
+        st.plotly_chart(chart_layout(fig, 380), use_container_width=True)
+
+        section_heading("Filtered City-wise Data")
+        show_table(city_data)
+
+        section_heading("Filtered Order Sample")
+        show_table(
+            filtered_orders[
+                [
+                    "order_id", "city", "created_at_ist",
+                    "time_period", "gmv", "net_gmv",
+                    "refund_amount",
+                ]
+            ].head(100)
+        )
 
 
 # =========================================================
